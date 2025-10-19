@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Now</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, #6dd5ed, #2193b0);
+      background-size: 400% 400%;
+      animation: gradientShift 10s ease infinite;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .parent-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      padding: 15px 25px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .parent-container input {
+      padding: 10px 15px;
+      border: none;
+      outline: none;
+      border-radius: 10px;
+      width: 220px;
+      font-size: 16px;
+    }
+
+    .parent-container button {
+      padding: 10px 15px;
+      background-color: #2ecc71;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .parent-container button:hover {
+      background-color: #27ae60;
+      transform: scale(1.05);
+    }
+
+    .city-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 30px;
+      text-align: center;
+      width: 300px;
+      color: white;
+      box-shadow: 0px 5px 25px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .city-card h2 {
+      margin-bottom: 10px;
+      font-size: 24px;
+    }
+
+    .city-card img {
+      width: 70px;
+      height: 70px;
+      margin-bottom: 10px;
+    }
+
+    .city-card p {
+      margin: 5px 0;
+      font-size: 18px;
+    }
+
+    .temp {
+      font-size: 32px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <form id="form" class="parent-container">
+    <input type="text" placeholder="Enter city name..." id="city-name" required />
+    <button type="submit">Search</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+    const cityName = document.getElementById("city-name");
+    const apikey = "47e2c7596f7d41e2f5a89c149d2b60a9";
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${cityName.value}&appid=${apikey}&units=metric`;
+
+      fetch(apiUrl)
+        .then(res => res.json())
+        .then(res => {
+          if (res.cod == "404") {
+            result.innerHTML = `<p style="color:#ffcccc;font-size:18px;"> City not found. Try again!</p>`;
+            return;
+          }
+          const weatherData = {
+            temp: res.main.temp,
+            country: res.sys.country,
+            name: res.name,
+            icon: res.weather[0].icon,
+            desc: res.weather[0].description
+          };
+          displayResult(weatherData);
+        })
+        .catch(() => {
+          result.innerHTML = `<p style="color:#ffcccc;"> Error fetching data. Please try again later.</p>`;
+        });
+    });
+
+    function displayResult(data) {
+      result.innerHTML = `
+        <div class="city-card">
+          <h2>${data.name}, ${data.country}</h2>
+          <img src="https://openweathermap.org/img/wn/${data.icon}@2x.png" alt="Weather Icon">
+          <p class="temp">${data.temp}°C</p>
+          <p>${data.desc.charAt(0).toUpperCase() + data.desc.slice(1)}</p>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
